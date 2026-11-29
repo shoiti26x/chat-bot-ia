@@ -56,6 +56,8 @@ Com essa base pronta, adicionei o **modo simulador de entrevista**, que criei pa
 
 ## 🚀 Como rodar o projeto
 
+**Pré-requisitos:** Python 3.9 ou mais recente, Git e uma chave gratuita da API do Gemini.
+
 **1. Clone o repositório**
 
 ```bash

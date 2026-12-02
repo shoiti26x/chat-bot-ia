@@ -140,3 +140,4 @@ chat-bot-ia/
 - [ ] Relatório final da entrevista no simulador, com a nota média e os pontos a melhorar
 - [ ] Salvar o histórico de entrevistas para acompanhar a evolução
 - [ ] Modo de documentos: enviar um PDF e fazer perguntas sobre ele
+- [ ] Testes automatizados para a lógica do chat e dos modos

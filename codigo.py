@@ -2,11 +2,11 @@ import streamlit as st
 from openai import OpenAI
 
 from funcoes import (
-    LIMITE_HISTORICO,
     MODELO,
     MODO_ASSISTENTE,
     MODO_ENTREVISTA,
     TIPOS_ENTREVISTA,
+    historico_para_ia,
     montar_instrucoes,
     pedacos_de_texto,
 )
@@ -130,7 +130,7 @@ if mensagem_usuario:
             # mostra "Pensando..." enquanto a IA nao comeca a responder
             with st.spinner("Pensando..."):
                 resposta_ia = modelo_ia.chat.completions.create(
-                    messages=[instrucoes] + st.session_state["lista_mensagens"][-LIMITE_HISTORICO:],
+                    messages=[instrucoes] + historico_para_ia(st.session_state["lista_mensagens"]),
                     model=MODELO,
                     stream=True
                 )

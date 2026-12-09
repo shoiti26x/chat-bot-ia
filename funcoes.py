@@ -56,3 +56,11 @@ def pedacos_de_texto(resposta_ia):
     for pedaco in resposta_ia:
         if pedaco.choices and pedaco.choices[0].delta.content:
             yield pedaco.choices[0].delta.content
+
+
+def historico_para_ia(lista_mensagens, limite=LIMITE_HISTORICO):
+    """Devolve so as mensagens mais recentes, que sao as enviadas para a IA.
+
+    A conversa inteira continua guardada na tela: so o que vai para a API e cortado.
+    """
+    return lista_mensagens[-limite:]

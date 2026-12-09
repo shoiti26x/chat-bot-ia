@@ -102,16 +102,28 @@ A aplicação abre automaticamente no navegador. No modo simulador, digite a vag
 
 ## 🎛️ Personalizando
 
-Os principais ajustes ficam no `codigo.py`:
+Os principais ajustes ficam em dois arquivos:
 
 | O que mudar | Onde |
 |---|---|
-| Como a IA se comporta em cada modo | função `montar_instrucoes` |
-| Quantas mensagens da conversa vão para a IA | constante `LIMITE_HISTORICO` |
-| Tempo máximo de espera pela resposta | `timeout` na criação do cliente `OpenAI` |
-| Modelo de IA usado | constante `MODELO` |
+| Como a IA se comporta em cada modo | função `montar_instrucoes`, em `funcoes.py` |
+| Quantas mensagens da conversa vão para a IA | constante `LIMITE_HISTORICO`, em `funcoes.py` |
+| Modelo de IA usado | constante `MODELO`, em `funcoes.py` |
+| Tempo máximo de espera pela resposta | `timeout` na criação do cliente `OpenAI`, em `codigo.py` |
 
 Para criar um modo novo, basta acrescentar uma opção na barra lateral e um texto novo em `montar_instrucoes`: a lógica do chat continua a mesma.
+
+---
+
+## 🧪 Testes
+
+As funções que não dependem da interface (`funcoes.py`) têm testes automatizados, escritos com o `unittest`, que já vem com o Python. Para rodar, na pasta do projeto:
+
+```bash
+python -m unittest
+```
+
+Os testes conferem a mensagem de sistema de cada modo, a leitura da resposta em streaming e o limite do histórico enviado à IA.
 
 ---
 
@@ -124,8 +136,12 @@ chat-bot-ia/
 │   ├── config.toml       # tema de cores da interface
 │   └── secrets.toml      # chave da API (não versionado)
 │
+├── tests/
+│   └── test_funcoes.py   # testes automatizados
+│
 ├── .gitignore
-├── codigo.py             # código da aplicação
+├── codigo.py             # interface do app (Streamlit)
+├── funcoes.py            # constantes e funções do chat, testáveis sem abrir o app
 ├── requirements.txt      # dependências
 └── README.md
 ```
@@ -140,4 +156,4 @@ chat-bot-ia/
 - [ ] Relatório final da entrevista no simulador, com a nota média e os pontos a melhorar
 - [ ] Salvar o histórico de entrevistas para acompanhar a evolução
 - [ ] Modo de documentos: enviar um PDF e fazer perguntas sobre ele
-- [ ] Testes automatizados para a lógica do chat e dos modos
+- [x] Testes automatizados para a lógica do chat e dos modos

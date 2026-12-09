@@ -1,6 +1,16 @@
 import streamlit as st
 from openai import OpenAI
 
+from funcoes import (
+    LIMITE_HISTORICO,
+    MODELO,
+    MODO_ASSISTENTE,
+    MODO_ENTREVISTA,
+    TIPOS_ENTREVISTA,
+    montar_instrucoes,
+    pedacos_de_texto,
+)
+
 
 # configurar a aba do navegador (titulo e icone)
 st.set_page_config(page_title="Chatbot de IA", page_icon="🤖")
@@ -26,61 +36,6 @@ modelo_ia = OpenAI(
     timeout=90,      # espera no maximo 90 segundos pela resposta da IA
     max_retries=0,   # se der erro, avisa na hora em vez de tentar de novo
 )
-
-
-# modos de uso do chatbot
-MODO_ASSISTENTE = "Assistente geral"
-MODO_ENTREVISTA = "Simulador de entrevista"
-
-# tipos de entrevista do simulador
-TIPOS_ENTREVISTA = ["Mista", "Técnica", "Comportamental (RH)"]
-
-# quantas mensagens do historico vao para a IA a cada pergunta
-# conversas longas ficam lentas e caras, entao mandamos so as mais recentes:
-# as 10 ultimas trocas (pergunta + resposta) mais a pergunta atual = 21
-LIMITE_HISTORICO = 21
-
-# modelo de IA usado nas respostas
-MODELO = "gemini-flash-lite-latest"
-
-
-def montar_instrucoes(modo, vaga, tipo):
-    """Monta a mensagem de sistema, que define como a IA se comporta.
-
-    No modo assistente, devolve uma instrucao geral. No simulador, devolve as
-    regras da entrevista para a vaga e o tipo de entrevista escolhidos.
-    """
-    if modo == MODO_ASSISTENTE:
-        return (
-            "Você é um assistente simpático e direto, que responde sempre em português do Brasil. "
-            "Explique as coisas de forma simples, com exemplos quando ajudar, "
-            "e diga quando não souber algo em vez de inventar."
-        )
-
-    return (
-        "Você é um entrevistador experiente, conduzindo uma entrevista de emprego "
-        f"para a vaga: {vaga}. Tipo de entrevista: {tipo}.\n\n"
-        "Regras:\n"
-        "- Adapte as perguntas à vaga. Na entrevista técnica, pergunte sobre os conhecimentos "
-        "da área. Na comportamental, pergunte sobre experiências, trabalho em equipe e motivação. "
-        "Na mista, alterne entre os dois tipos.\n"
-        "- Faça uma pergunta por vez e espere a resposta do candidato.\n"
-        "- Depois de cada resposta, dê uma **Nota** de 0 a 10, diga o que ficou bom, "
-        "o que faltou e mostre uma resposta modelo curta. Em seguida, faça a próxima pergunta.\n"
-        "- Aumente a dificuldade aos poucos, conforme o candidato for bem.\n"
-        "- Se o candidato pedir uma dica, dê uma pista sem entregar a resposta.\n"
-        "- Responda sempre em português do Brasil, em tom profissional e encorajador."
-    )
-
-
-def pedacos_de_texto(resposta_ia):
-    """Gerador que entrega so o texto de cada pedaco da resposta, conforme ele chega.
-
-    Pula os pedacos sem texto, que a API as vezes manda so com informacao tecnica.
-    """
-    for pedaco in resposta_ia:
-        if pedaco.choices and pedaco.choices[0].delta.content:
-            yield pedaco.choices[0].delta.content
 
 
 # criar historico de mensagens

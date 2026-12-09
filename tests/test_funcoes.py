@@ -1,0 +1,72 @@
+"""Testes das funcoes do chatbot. Para rodar: python -m unittest"""
+
+import unittest
+from types import SimpleNamespace
+
+from funcoes import (
+    LIMITE_HISTORICO,
+    MODO_ASSISTENTE,
+    MODO_ENTREVISTA,
+    historico_para_ia,
+    montar_instrucoes,
+    pedacos_de_texto,
+)
+
+
+def pedaco(texto):
+    """Cria um pedaco de resposta no mesmo formato que a API devolve."""
+    return SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content=texto))])
+
+
+class TestMontarInstrucoes(unittest.TestCase):
+    def test_modo_assistente_usa_instrucao_geral(self):
+        instrucao = montar_instrucoes(MODO_ASSISTENTE, None, None)
+        self.assertIn("assistente", instrucao)
+        self.assertNotIn("entrevistador", instrucao)
+
+    def test_modo_entrevista_inclui_vaga_e_tipo(self):
+        instrucao = montar_instrucoes(MODO_ENTREVISTA, "Estágio em IA", "Técnica")
+        self.assertIn("entrevistador", instrucao)
+        self.assertIn("Estágio em IA", instrucao)
+        self.assertIn("Técnica", instrucao)
+
+    def test_modo_entrevista_pede_nota(self):
+        instrucao = montar_instrucoes(MODO_ENTREVISTA, "Qualquer vaga", "Mista")
+        self.assertIn("Nota", instrucao)
+
+
+class TestPedacosDeTexto(unittest.TestCase):
+    def test_junta_so_os_textos(self):
+        resposta = [pedaco("Olá"), pedaco(", tudo "), pedaco("bem?")]
+        self.assertEqual("".join(pedacos_de_texto(resposta)), "Olá, tudo bem?")
+
+    def test_pula_pedacos_vazios_e_sem_choices(self):
+        resposta = [pedaco("Oi"), pedaco(None), pedaco(""), SimpleNamespace(choices=[]), pedaco("!")]
+        self.assertEqual(list(pedacos_de_texto(resposta)), ["Oi", "!"])
+
+
+class TestHistoricoParaIa(unittest.TestCase):
+    def test_conversa_curta_vai_inteira(self):
+        conversa = [{"role": "user", "content": "oi"}]
+        self.assertEqual(historico_para_ia(conversa), conversa)
+
+    def test_conversa_longa_e_cortada_no_limite(self):
+        conversa = [{"role": "user", "content": str(i)} for i in range(50)]
+        enviado = historico_para_ia(conversa)
+        self.assertEqual(len(enviado), LIMITE_HISTORICO)
+        self.assertEqual(enviado[-1]["content"], "49")
+
+    def test_corte_comeca_numa_pergunta(self):
+        # 15 trocas completas + a pergunta atual
+        conversa = []
+        for i in range(15):
+            conversa.append({"role": "user", "content": f"pergunta {i}"})
+            conversa.append({"role": "assistant", "content": f"resposta {i}"})
+        conversa.append({"role": "user", "content": "pergunta atual"})
+        enviado = historico_para_ia(conversa)
+        self.assertEqual(enviado[0]["role"], "user")
+        self.assertEqual(enviado[-1]["content"], "pergunta atual")
+
+
+if __name__ == "__main__":
+    unittest.main()

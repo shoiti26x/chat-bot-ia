@@ -1,5 +1,7 @@
 # 🤖 Chatbot de IA
 
+[![Testes](https://github.com/shoiti26x/chat-bot-ia/actions/workflows/testes.yml/badge.svg)](https://github.com/shoiti26x/chat-bot-ia/actions/workflows/testes.yml)
+
 Chatbot de Inteligência Artificial em **Python**, com interface em **Streamlit** e respostas geradas pelo **Google Gemini**. Ele tem dois modos de uso:
 
 - **🤖 Assistente geral**: conversa sobre qualquer assunto.

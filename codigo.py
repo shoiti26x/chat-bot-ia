@@ -6,6 +6,7 @@ from funcoes import (
     MODO_ASSISTENTE,
     MODO_ENTREVISTA,
     TIPOS_ENTREVISTA,
+    conversa_em_texto,
     historico_para_ia,
     montar_instrucoes,
     pedacos_de_texto,
@@ -74,6 +75,8 @@ if modo == MODO_ASSISTENTE:
     )
     campo_texto = "Escreva sua mensagem aqui"
     avatar_ia = "🤖"
+    nome_ia = "IA"
+    titulo_conversa = "Conversa com o assistente de IA"
 else:
     subtitulo = "Treine para entrevistas de emprego com uma IA que pergunta, corrige e dá nota."
     boas_vindas = (
@@ -82,6 +85,8 @@ else:
     )
     campo_texto = "Escreva sua resposta aqui"
     avatar_ia = "🧑‍💼"
+    nome_ia = "Entrevistador"
+    titulo_conversa = f"Simulação de entrevista: {vaga} ({tipo})"
 
 AVATARES = {
     "user": "🙋",
@@ -150,3 +155,13 @@ if mensagem_usuario:
     }
 
     st.session_state["lista_mensagens"].append(mensagem2)
+
+
+# botao para baixar a conversa em .txt (fica no fim para ja incluir a ultima resposta)
+if st.session_state["lista_mensagens"]:
+    st.sidebar.download_button(
+        "Baixar conversa",
+        data=conversa_em_texto(st.session_state["lista_mensagens"], titulo_conversa, nome_ia),
+        file_name="conversa.txt",
+        mime="text/plain",
+    )

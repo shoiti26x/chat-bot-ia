@@ -26,6 +26,7 @@ Com essa base pronta, adicionei o **modo simulador de entrevista**, que criei pa
 - 📝 No simulador: nota de 0 a 10, comentários e resposta modelo a cada resposta, e dicas sem entregar a resposta
 - 🧠 Histórico da conversa durante a sessão, com limite de mensagens enviadas à IA para manter as respostas rápidas
 - ⚡ Respostas em streaming (o texto aparece em tempo real, conforme é gerado)
+- 💾 Botão para baixar a conversa em `.txt`, para guardar um treino de entrevista e revisar depois
 - 🔄 Nova conversa com um clique, ou automaticamente ao trocar o modo, a vaga ou o tipo de entrevista
 - ⏳ Aviso de "Pensando..." enquanto a IA não começa a responder
 - ⚠️ Mensagem amigável quando a API falha, com tempo máximo de espera de 90 segundos para o app não ficar travado

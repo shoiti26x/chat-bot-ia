@@ -7,6 +7,7 @@ from funcoes import (
     LIMITE_HISTORICO,
     MODO_ASSISTENTE,
     MODO_ENTREVISTA,
+    conversa_em_texto,
     historico_para_ia,
     montar_instrucoes,
     pedacos_de_texto,
@@ -66,6 +67,23 @@ class TestHistoricoParaIa(unittest.TestCase):
         enviado = historico_para_ia(conversa)
         self.assertEqual(enviado[0]["role"], "user")
         self.assertEqual(enviado[-1]["content"], "pergunta atual")
+
+
+class TestConversaEmTexto(unittest.TestCase):
+    def test_monta_texto_com_titulo_e_quem_falou(self):
+        conversa = [
+            {"role": "user", "content": "começar"},
+            {"role": "assistant", "content": "Primeira pergunta?"},
+        ]
+        texto = conversa_em_texto(conversa, "Simulação de entrevista", "Entrevistador")
+        self.assertEqual(
+            texto,
+            "Simulação de entrevista\n\nVocê:\ncomeçar\n\nEntrevistador:\nPrimeira pergunta?\n",
+        )
+
+    def test_nome_padrao_da_ia(self):
+        texto = conversa_em_texto([{"role": "assistant", "content": "Oi"}], "Conversa")
+        self.assertIn("IA:\nOi", texto)
 
 
 if __name__ == "__main__":

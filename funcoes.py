@@ -64,3 +64,15 @@ def historico_para_ia(lista_mensagens, limite=LIMITE_HISTORICO):
     A conversa inteira continua guardada na tela: so o que vai para a API e cortado.
     """
     return lista_mensagens[-limite:]
+
+
+def conversa_em_texto(lista_mensagens, titulo, nome_ia="IA"):
+    """Monta a conversa em texto simples, para o usuario baixar e guardar.
+
+    Cada mensagem vira um bloco com quem falou e o que disse, separado por uma linha em branco.
+    """
+    nomes = {"user": "Você", "assistant": nome_ia}
+    blocos = [titulo]
+    for mensagem in lista_mensagens:
+        blocos.append(f"{nomes[mensagem['role']]}:\n{mensagem['content']}")
+    return "\n\n".join(blocos) + "\n"

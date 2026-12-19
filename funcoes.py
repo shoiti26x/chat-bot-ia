@@ -76,3 +76,11 @@ def conversa_em_texto(lista_mensagens, titulo, nome_ia="IA"):
     for mensagem in lista_mensagens:
         blocos.append(f"{nomes[mensagem['role']]}:\n{mensagem['content']}")
     return "\n\n".join(blocos) + "\n"
+
+
+def nome_arquivo_conversa(data_hora):
+    """Monta o nome do arquivo da conversa com a data e a hora, por exemplo conversa_2026-12-19_19h36.txt.
+
+    Assim cada conversa baixada tem um nome diferente e uma nao substitui a outra na pasta.
+    """
+    return data_hora.strftime("conversa_%Y-%m-%d_%Hh%M.txt")

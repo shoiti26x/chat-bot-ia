@@ -1,3 +1,6 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 import streamlit as st
 from openai import OpenAI
 
@@ -9,6 +12,7 @@ from funcoes import (
     conversa_em_texto,
     historico_para_ia,
     montar_instrucoes,
+    nome_arquivo_conversa,
     pedacos_de_texto,
 )
 
@@ -162,6 +166,6 @@ if st.session_state["lista_mensagens"]:
     st.sidebar.download_button(
         "Baixar conversa",
         data=conversa_em_texto(st.session_state["lista_mensagens"], titulo_conversa, nome_ia),
-        file_name="conversa.txt",
+        file_name=nome_arquivo_conversa(datetime.now(ZoneInfo("America/Sao_Paulo"))),  # hora do Brasil, mesmo rodando num servidor de fora
         mime="text/plain",
     )

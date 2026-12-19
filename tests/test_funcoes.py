@@ -1,6 +1,7 @@
 """Testes das funcoes do chatbot. Para rodar: python -m unittest"""
 
 import unittest
+from datetime import datetime
 from types import SimpleNamespace
 
 from funcoes import (
@@ -10,6 +11,7 @@ from funcoes import (
     conversa_em_texto,
     historico_para_ia,
     montar_instrucoes,
+    nome_arquivo_conversa,
     pedacos_de_texto,
 )
 
@@ -88,3 +90,14 @@ class TestConversaEmTexto(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNomeArquivoConversa(unittest.TestCase):
+    def test_nome_tem_data_e_hora(self):
+        nome = nome_arquivo_conversa(datetime(2026, 12, 19, 19, 36))
+        self.assertEqual(nome, "conversa_2026-12-19_19h36.txt")
+
+    def test_horas_diferentes_geram_nomes_diferentes(self):
+        primeiro = nome_arquivo_conversa(datetime(2026, 12, 19, 9, 5))
+        segundo = nome_arquivo_conversa(datetime(2026, 12, 19, 21, 5))
+        self.assertNotEqual(primeiro, segundo)

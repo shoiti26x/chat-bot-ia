@@ -3,6 +3,8 @@
 Ficam separadas do codigo.py para poderem ser testadas sem abrir o app.
 """
 
+import re
+
 # modos de uso do chatbot
 MODO_ASSISTENTE = "Assistente geral"
 MODO_ENTREVISTA = "Simulador de entrevista"
@@ -40,7 +42,8 @@ def montar_instrucoes(modo, vaga, tipo):
         "da área. Na comportamental, pergunte sobre experiências, trabalho em equipe e motivação. "
         "Na mista, alterne entre os dois tipos.\n"
         "- Faça uma pergunta por vez e espere a resposta do candidato.\n"
-        "- Depois de cada resposta, dê uma **Nota** de 0 a 10, diga o que ficou bom, "
+        "- Depois de cada resposta, dê uma nota de 0 a 10 no formato **Nota: 8/10**, "
+        "diga o que ficou bom, "
         "o que faltou e mostre uma resposta modelo curta. Em seguida, faça a próxima pergunta.\n"
         "- Aumente a dificuldade aos poucos, conforme o candidato for bem.\n"
         "- Se o candidato pedir uma dica, dê uma pista sem entregar a resposta.\n"
@@ -84,3 +87,21 @@ def nome_arquivo_conversa(data_hora):
     Assim cada conversa baixada tem um nome diferente e uma nao substitui a outra na pasta.
     """
     return data_hora.strftime("conversa_%Y-%m-%d_%Hh%M.txt")
+
+
+def notas_da_entrevista(lista_mensagens):
+    """Devolve as notas que a IA deu no simulador, na ordem em que apareceram.
+
+    Procura "Nota: 8/10" nas mensagens da IA e aceita variacoes, como "**Nota:** 7,5".
+    Conta no maximo uma nota por mensagem, porque a IA avalia uma resposta por vez.
+    """
+    notas = []
+    for mensagem in lista_mensagens:
+        if mensagem["role"] != "assistant":
+            continue
+        achado = re.search(r"\bnota[\s*:]*(\d+(?:[.,]\d+)?)", mensagem["content"], re.IGNORECASE)
+        if achado:
+            nota = float(achado.group(1).replace(",", "."))
+            if nota <= 10:
+                notas.append(nota)
+    return notas

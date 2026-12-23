@@ -24,6 +24,7 @@ Com essa base pronta, adicionei o **modo simulador de entrevista**, que criei pa
 - 🔀 Dois modos de uso, escolhidos na barra lateral
 - 🎯 Simulador para qualquer vaga, digitada pelo usuário, com 3 tipos de entrevista: Mista, Técnica e Comportamental (RH)
 - 📝 No simulador: nota de 0 a 10, comentários e resposta modelo a cada resposta, e dicas sem entregar a resposta
+- 📊 Nota média da entrevista na barra lateral, atualizada a cada resposta avaliada
 - 🧠 Histórico da conversa durante a sessão, com limite de mensagens enviadas à IA para manter as respostas rápidas
 - ⚡ Respostas em streaming (o texto aparece em tempo real, conforme é gerado)
 - 💾 Botão para baixar a conversa em `.txt`, para guardar um treino de entrevista e revisar depois (o arquivo leva a data e a hora no nome, então um treino não substitui o outro)
@@ -59,7 +60,7 @@ Com essa base pronta, adicionei o **modo simulador de entrevista**, que criei pa
 
 ## 🚀 Como rodar o projeto
 
-**Pré-requisitos:** Python 3.9 ou mais recente, Git e uma chave gratuita da API do Gemini.
+**Pré-requisitos:** Python 3.10 ou mais recente, Git e uma chave gratuita da API do Gemini.
 
 **1. Clone o repositório**
 
@@ -126,7 +127,7 @@ As funções que não dependem da interface (`funcoes.py`) têm testes automatiz
 python -m unittest
 ```
 
-Os testes conferem a mensagem de sistema de cada modo, a leitura da resposta em streaming e o limite do histórico enviado à IA.
+Os testes conferem a mensagem de sistema de cada modo, a leitura da resposta em streaming, o limite do histórico enviado à IA, o arquivo baixado e a leitura das notas do simulador.
 
 ---
 
@@ -156,7 +157,8 @@ chat-bot-ia/
 - [x] Limitar o histórico enviado à IA, para conversas longas não ficarem lentas e caras
 - [x] Aviso de carregamento e tempo máximo de espera pela resposta da IA
 - [ ] Publicação online no Streamlit Community Cloud
-- [ ] Relatório final da entrevista no simulador, com a nota média e os pontos a melhorar
+- [x] Nota média da entrevista no simulador
+- [ ] Relatório final da entrevista no simulador, com os pontos a melhorar
 - [ ] Salvar o histórico de entrevistas para acompanhar a evolução
 - [ ] Modo de documentos: enviar um PDF e fazer perguntas sobre ele
 - [x] Testes automatizados para a lógica do chat e dos modos

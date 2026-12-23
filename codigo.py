@@ -13,6 +13,7 @@ from funcoes import (
     historico_para_ia,
     montar_instrucoes,
     nome_arquivo_conversa,
+    notas_da_entrevista,
     pedacos_de_texto,
 )
 
@@ -159,6 +160,15 @@ if mensagem_usuario:
     }
 
     st.session_state["lista_mensagens"].append(mensagem2)
+
+
+# nota media do simulador (fica no fim para ja contar a ultima resposta)
+if modo == MODO_ENTREVISTA:
+    notas = notas_da_entrevista(st.session_state["lista_mensagens"])
+    if notas:
+        media = f"{sum(notas) / len(notas):.1f}".replace(".", ",")
+        st.sidebar.metric("Nota média", f"{media} / 10")
+        st.sidebar.caption(f"Respostas avaliadas: {len(notas)}")
 
 
 # botao para baixar a conversa em .txt (fica no fim para ja incluir a ultima resposta)

@@ -12,6 +12,7 @@ from funcoes import (
     historico_para_ia,
     montar_instrucoes,
     nome_arquivo_conversa,
+    notas_da_entrevista,
     pedacos_de_texto,
 )
 
@@ -88,10 +89,6 @@ class TestConversaEmTexto(unittest.TestCase):
         self.assertIn("IA:\nOi", texto)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestNomeArquivoConversa(unittest.TestCase):
     def test_nome_tem_data_e_hora(self):
         nome = nome_arquivo_conversa(datetime(2026, 12, 19, 19, 36))
@@ -101,3 +98,26 @@ class TestNomeArquivoConversa(unittest.TestCase):
         primeiro = nome_arquivo_conversa(datetime(2026, 12, 19, 9, 5))
         segundo = nome_arquivo_conversa(datetime(2026, 12, 19, 21, 5))
         self.assertNotEqual(primeiro, segundo)
+
+
+class TestNotasDaEntrevista(unittest.TestCase):
+    def ia(self, texto):
+        return {"role": "assistant", "content": texto}
+
+    def test_le_as_variacoes_de_formato(self):
+        conversa = [self.ia("**Nota: 8/10**"), self.ia("**Nota:** 7,5"), self.ia("**Nota**: 10/10")]
+        self.assertEqual(notas_da_entrevista(conversa), [8.0, 7.5, 10.0])
+
+    def test_ignora_mensagem_sem_nota_e_mensagem_do_usuario(self):
+        conversa = [
+            self.ia("Vou dar uma nota de 0 a 10. Primeira pergunta?"),
+            {"role": "user", "content": "Nota: 10/10"},
+        ]
+        self.assertEqual(notas_da_entrevista(conversa), [])
+
+    def test_ignora_nota_acima_de_10(self):
+        self.assertEqual(notas_da_entrevista([self.ia("Nota: 85")]), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

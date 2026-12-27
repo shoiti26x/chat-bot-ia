@@ -11,6 +11,7 @@ from funcoes import (
     TIPOS_ENTREVISTA,
     conversa_em_texto,
     historico_para_ia,
+    media_em_texto,
     montar_instrucoes,
     nome_arquivo_conversa,
     notas_da_entrevista,
@@ -163,10 +164,12 @@ if mensagem_usuario:
 
 
 # nota media do simulador (fica no fim para ja contar a ultima resposta)
+resumo_conversa = ""
 if modo == MODO_ENTREVISTA:
     notas = notas_da_entrevista(st.session_state["lista_mensagens"])
     if notas:
-        media = f"{sum(notas) / len(notas):.1f}".replace(".", ",")
+        media = media_em_texto(notas)
+        resumo_conversa = f"Nota média: {media} / 10 (respostas avaliadas: {len(notas)})"
         st.sidebar.metric("Nota média", f"{media} / 10")
         st.sidebar.caption(f"Respostas avaliadas: {len(notas)}")
 
@@ -175,7 +178,7 @@ if modo == MODO_ENTREVISTA:
 if st.session_state["lista_mensagens"]:
     st.sidebar.download_button(
         "Baixar conversa",
-        data=conversa_em_texto(st.session_state["lista_mensagens"], titulo_conversa, nome_ia),
+        data=conversa_em_texto(st.session_state["lista_mensagens"], titulo_conversa, nome_ia, resumo_conversa),
         file_name=nome_arquivo_conversa(datetime.now(ZoneInfo("America/Sao_Paulo"))),  # hora do Brasil, mesmo rodando num servidor de fora
         mime="text/plain",
     )

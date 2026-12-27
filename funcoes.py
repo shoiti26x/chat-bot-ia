@@ -69,13 +69,16 @@ def historico_para_ia(lista_mensagens, limite=LIMITE_HISTORICO):
     return lista_mensagens[-limite:]
 
 
-def conversa_em_texto(lista_mensagens, titulo, nome_ia="IA"):
+def conversa_em_texto(lista_mensagens, titulo, nome_ia="IA", resumo=""):
     """Monta a conversa em texto simples, para o usuario baixar e guardar.
 
     Cada mensagem vira um bloco com quem falou e o que disse, separado por uma linha em branco.
+    O resumo, se tiver, fica logo abaixo do titulo (ex.: a nota media do simulador).
     """
     nomes = {"user": "Você", "assistant": nome_ia}
     blocos = [titulo]
+    if resumo:
+        blocos.append(resumo)
     for mensagem in lista_mensagens:
         blocos.append(f"{nomes[mensagem['role']]}:\n{mensagem['content']}")
     return "\n\n".join(blocos) + "\n"
@@ -105,3 +108,8 @@ def notas_da_entrevista(lista_mensagens):
             if nota <= 10:
                 notas.append(nota)
     return notas
+
+
+def media_em_texto(notas):
+    """Media das notas com uma casa decimal e virgula, por exemplo "7,5"."""
+    return f"{sum(notas) / len(notas):.1f}".replace(".", ",")

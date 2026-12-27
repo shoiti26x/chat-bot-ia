@@ -10,6 +10,7 @@ from funcoes import (
     MODO_ENTREVISTA,
     conversa_em_texto,
     historico_para_ia,
+    media_em_texto,
     montar_instrucoes,
     nome_arquivo_conversa,
     notas_da_entrevista,
@@ -88,6 +89,11 @@ class TestConversaEmTexto(unittest.TestCase):
         texto = conversa_em_texto([{"role": "assistant", "content": "Oi"}], "Conversa")
         self.assertIn("IA:\nOi", texto)
 
+    def test_resumo_fica_abaixo_do_titulo(self):
+        conversa = [{"role": "user", "content": "oi"}]
+        texto = conversa_em_texto(conversa, "Simulação", resumo="Nota média: 8,0 / 10")
+        self.assertEqual(texto, "Simulação\n\nNota média: 8,0 / 10\n\nVocê:\noi\n")
+
 
 class TestNomeArquivoConversa(unittest.TestCase):
     def test_nome_tem_data_e_hora(self):
@@ -117,6 +123,12 @@ class TestNotasDaEntrevista(unittest.TestCase):
 
     def test_ignora_nota_acima_de_10(self):
         self.assertEqual(notas_da_entrevista([self.ia("Nota: 85")]), [])
+
+
+class TestMediaEmTexto(unittest.TestCase):
+    def test_uma_casa_decimal_com_virgula(self):
+        self.assertEqual(media_em_texto([8.0, 7.0]), "7,5")
+        self.assertEqual(media_em_texto([10.0]), "10,0")
 
 
 if __name__ == "__main__":

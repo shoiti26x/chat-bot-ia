@@ -17,6 +17,13 @@ TIPOS_ENTREVISTA = ["Mista", "Técnica", "Comportamental (RH)"]
 # as 10 ultimas trocas (pergunta + resposta) mais a pergunta atual = 21
 LIMITE_HISTORICO = 21
 
+# mensagem enviada quando o usuario clica no botao "Gerar relatório final" do simulador
+PEDIDO_RELATORIO = (
+    "Quero encerrar a entrevista. Monte o relatório final com base em todas as minhas respostas: "
+    "um resumo do meu desempenho, os meus pontos fortes, os pontos a melhorar e o que estudar "
+    "antes da próxima entrevista. Não faça uma nova pergunta."
+)
+
 # modelo de IA usado nas respostas
 MODELO = "gemini-flash-lite-latest"
 
@@ -97,10 +104,15 @@ def notas_da_entrevista(lista_mensagens):
 
     Procura "Nota: 8/10" nas mensagens da IA e aceita variacoes, como "**Nota:** 7,5".
     Conta no maximo uma nota por mensagem, porque a IA avalia uma resposta por vez.
+    Pula o relatorio final, que pode repetir notas que ja foram contadas.
     """
     notas = []
+    ultima_do_usuario = None
     for mensagem in lista_mensagens:
         if mensagem["role"] != "assistant":
+            ultima_do_usuario = mensagem["content"]
+            continue
+        if ultima_do_usuario == PEDIDO_RELATORIO:
             continue
         achado = re.search(r"\bnota[\s*:]*(\d+(?:[.,]\d+)?)", mensagem["content"], re.IGNORECASE)
         if achado:

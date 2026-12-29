@@ -8,6 +8,7 @@ from funcoes import (
     LIMITE_HISTORICO,
     MODO_ASSISTENTE,
     MODO_ENTREVISTA,
+    PEDIDO_RELATORIO,
     conversa_em_texto,
     historico_para_ia,
     media_em_texto,
@@ -123,6 +124,17 @@ class TestNotasDaEntrevista(unittest.TestCase):
 
     def test_ignora_nota_acima_de_10(self):
         self.assertEqual(notas_da_entrevista([self.ia("Nota: 85")]), [])
+
+    def test_nota_repetida_no_relatorio_final_nao_conta(self):
+        conversa = [
+            {"role": "user", "content": "minha resposta"},
+            self.ia("Nota: 8/10"),
+            {"role": "user", "content": PEDIDO_RELATORIO},
+            self.ia("Relatório final. Na primeira pergunta, Nota: 4/10."),
+            {"role": "user", "content": "outra resposta"},
+            self.ia("Nota: 6/10"),
+        ]
+        self.assertEqual(notas_da_entrevista(conversa), [8.0, 6.0])
 
 
 class TestMediaEmTexto(unittest.TestCase):

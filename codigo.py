@@ -8,6 +8,7 @@ from funcoes import (
     MODELO,
     MODO_ASSISTENTE,
     MODO_ENTREVISTA,
+    PEDIDO_RELATORIO,
     TIPOS_ENTREVISTA,
     conversa_em_texto,
     historico_para_ia,
@@ -17,6 +18,11 @@ from funcoes import (
     notas_da_entrevista,
     pedacos_de_texto,
 )
+
+
+def pedir_relatorio():
+    """Roda quando o botao do relatorio e clicado, antes de a pagina ser montada de novo."""
+    st.session_state["pediu_relatorio"] = True
 
 
 # configurar a aba do navegador (titulo e icone)
@@ -106,6 +112,12 @@ st.caption(subtitulo)
 # limite de caracteres por mensagem, para evitar perguntas gigantes (lentas e caras)
 mensagem_usuario = st.chat_input(campo_texto, max_chars=2000)
 
+# o botao do relatorio final funciona como se o usuario tivesse escrito o pedido no chat
+# o pop le o aviso e ja apaga, para o relatorio nao ser pedido de novo na proxima mensagem
+pediu_relatorio = st.session_state.pop("pediu_relatorio", False)
+if pediu_relatorio:
+    mensagem_usuario = PEDIDO_RELATORIO
+
 
 # mensagem de boas-vindas enquanto a conversa estiver vazia
 if not st.session_state["lista_mensagens"] and not mensagem_usuario:
@@ -136,12 +148,18 @@ if mensagem_usuario:
     # pegar a resposta da IA em streaming e mostrar no chat conforme ela chega
     instrucoes = {"role": "system", "content": montar_instrucoes(modo, vaga, tipo)}
 
+    # o relatorio precisa da entrevista inteira; nas outras mensagens vao so as mais recentes
+    if pediu_relatorio:
+        historico = st.session_state["lista_mensagens"]
+    else:
+        historico = historico_para_ia(st.session_state["lista_mensagens"])
+
     try:
         with st.chat_message("assistant", avatar=AVATARES["assistant"]):
             # mostra "Pensando..." enquanto a IA nao comeca a responder
             with st.spinner("Pensando..."):
                 resposta_ia = modelo_ia.chat.completions.create(
-                    messages=[instrucoes] + historico_para_ia(st.session_state["lista_mensagens"]),
+                    messages=[instrucoes] + historico,
                     model=MODELO,
                     stream=True
                 )
@@ -175,6 +193,7 @@ if modo == MODO_ENTREVISTA:
         resumo_conversa = f"Nota média: {media} / 10 (respostas avaliadas: {len(notas)})"
         st.sidebar.metric("Nota média", f"{media} / 10")
         st.sidebar.caption(f"Respostas avaliadas: {len(notas)}")
+        st.sidebar.button("Gerar relatório final", on_click=pedir_relatorio)
 
 
 # botao para baixar a conversa em .txt (fica no fim para ja incluir a ultima resposta)

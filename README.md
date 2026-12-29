@@ -25,6 +25,7 @@ Com essa base pronta, adicionei o **modo simulador de entrevista**, que criei pa
 - 🎯 Simulador para qualquer vaga, digitada pelo usuário, com 3 tipos de entrevista: Mista, Técnica e Comportamental (RH)
 - 📝 No simulador: nota de 0 a 10, comentários e resposta modelo a cada resposta, e dicas sem entregar a resposta
 - 📊 Nota média da entrevista na barra lateral, atualizada a cada resposta avaliada
+- 📋 Relatório final da entrevista com um clique: resumo do desempenho, pontos fortes, pontos a melhorar e o que estudar
 - 🧠 Histórico da conversa durante a sessão, com limite de mensagens enviadas à IA para manter as respostas rápidas
 - ⚡ Respostas em streaming (o texto aparece em tempo real, conforme é gerado)
 - 💾 Botão para baixar a conversa em `.txt`, para guardar um treino de entrevista e revisar depois (o arquivo leva a data e a hora no nome, então um treino não substitui o outro) e, no simulador, com a nota média no começo
@@ -40,7 +41,7 @@ Com essa base pronta, adicionei o **modo simulador de entrevista**, que criei pa
 
 1. O usuário escolhe o modo na barra lateral e, no simulador, também digita a vaga e escolhe o tipo de entrevista.
 2. A função `montar_instrucoes` gera a **mensagem de sistema** de acordo com essas escolhas. Ela é enviada para a IA antes da conversa e não aparece no chat.
-3. A cada mensagem, o app envia para a API a mensagem de sistema e **as últimas 10 trocas de mensagens da conversa, mais a pergunta atual**, guardadas em `st.session_state`. É assim que a IA "lembra" do que foi dito antes, já que ela não guarda memória entre as chamadas. O limite evita que conversas longas fiquem lentas e caras, e pode ser ajustado na constante `LIMITE_HISTORICO`.
+3. A cada mensagem, o app envia para a API a mensagem de sistema e **as últimas 10 trocas de mensagens da conversa, mais a pergunta atual**, guardadas em `st.session_state`. É assim que a IA "lembra" do que foi dito antes, já que ela não guarda memória entre as chamadas. O limite evita que conversas longas fiquem lentas e caras, e pode ser ajustado na constante `LIMITE_HISTORICO`. A exceção é o relatório final do simulador, que recebe a entrevista inteira.
 4. A resposta da IA chega em pedaços (streaming) e é mostrada na tela conforme é gerada.
 5. Se a API demorar mais de 90 segundos, der erro ou responder sem nenhum texto, a mensagem do usuário é tirada do histórico e o app mostra um aviso, para a pessoa poder tentar de novo sem duplicar a pergunta.
 
@@ -100,7 +101,7 @@ Esse arquivo está no `.gitignore` e nunca é enviado ao GitHub.
 streamlit run codigo.py
 ```
 
-A aplicação abre automaticamente no navegador. No modo simulador, digite a vaga, escolha o tipo de entrevista e escreva **começar**.
+A aplicação abre automaticamente no navegador. No modo simulador, digite a vaga, escolha o tipo de entrevista e escreva **começar**. Depois da primeira resposta avaliada, o botão **Gerar relatório final** aparece na barra lateral.
 
 ---
 
@@ -112,6 +113,7 @@ Os principais ajustes ficam em dois arquivos:
 |---|---|
 | Como a IA se comporta em cada modo | função `montar_instrucoes`, em `funcoes.py` |
 | Quantas mensagens da conversa vão para a IA | constante `LIMITE_HISTORICO`, em `funcoes.py` |
+| O que a IA escreve no relatório final | constante `PEDIDO_RELATORIO`, em `funcoes.py` |
 | Modelo de IA usado | constante `MODELO`, em `funcoes.py` |
 | Tempo máximo de espera pela resposta | `timeout` na criação do cliente `OpenAI`, em `codigo.py` |
 
@@ -158,7 +160,7 @@ chat-bot-ia/
 - [x] Aviso de carregamento e tempo máximo de espera pela resposta da IA
 - [ ] Publicação online no Streamlit Community Cloud
 - [x] Nota média da entrevista no simulador
-- [ ] Relatório final da entrevista no simulador, com os pontos a melhorar
+- [x] Relatório final da entrevista no simulador, com os pontos a melhorar
 - [ ] Salvar o histórico de entrevistas para acompanhar a evolução
 - [ ] Modo de documentos: enviar um PDF e fazer perguntas sobre ele
 - [x] Testes automatizados para a lógica do chat e dos modos

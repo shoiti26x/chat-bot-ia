@@ -147,20 +147,23 @@ if mensagem_usuario:
                 )
 
             resposta_modelo = st.write_stream(pedacos_de_texto(resposta_ia))
+
+        # as vezes a API responde sem nenhum texto: trata como erro para nao guardar uma mensagem vazia
+        if not resposta_modelo:
+            raise ValueError("a IA devolveu uma resposta vazia")
     except Exception as erro:
         # tira a mensagem do usuario do historico para ele poder tentar de novo
         st.session_state["lista_mensagens"].pop()
         st.error("Não consegui falar com a IA agora. Tente de novo em alguns segundos.")
         st.caption(f"Detalhe do erro: {erro}")
-        st.stop()
+    else:
+        # deu tudo certo: guarda a resposta no historico
+        mensagem2 = {
+            "role": "assistant",
+            "content": resposta_modelo
+        }
 
-
-    mensagem2 = {
-        "role": "assistant",
-        "content": resposta_modelo
-    }
-
-    st.session_state["lista_mensagens"].append(mensagem2)
+        st.session_state["lista_mensagens"].append(mensagem2)
 
 
 # nota media do simulador (fica no fim para ja contar a ultima resposta)

@@ -13,6 +13,7 @@ from funcoes import (
     conversa_em_texto,
     historico_para_ia,
     media_em_texto,
+    mensagem_de_erro,
     montar_instrucoes,
     nome_arquivo_conversa,
     notas_da_entrevista,
@@ -172,7 +173,7 @@ if mensagem_usuario:
     except Exception as erro:
         # tira a mensagem do usuario do historico para ele poder tentar de novo
         st.session_state["lista_mensagens"].pop()
-        st.error("Não consegui falar com a IA agora. Tente de novo em alguns segundos.")
+        st.error(mensagem_de_erro(erro))
         st.caption(f"Detalhe do erro: {erro}")
     else:
         # deu tudo certo: guarda a resposta no historico

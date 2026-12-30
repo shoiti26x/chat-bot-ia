@@ -31,7 +31,7 @@ Com essa base pronta, adicionei o **modo simulador de entrevista**, que criei pa
 - 💾 Botão para baixar a conversa em `.txt`, para guardar um treino de entrevista e revisar depois (o arquivo leva a data e a hora no nome, então um treino não substitui o outro) e, no simulador, com a nota média no começo
 - 🔄 Nova conversa com um clique, ou automaticamente ao trocar o modo, a vaga ou o tipo de entrevista
 - ⏳ Aviso de "Pensando..." enquanto a IA não começa a responder
-- ⚠️ Mensagem amigável quando a API falha ou responde sem texto, com tempo máximo de espera de 90 segundos para o app não ficar travado
+- ⚠️ Mensagem amigável quando a API falha ou responde sem texto, explicando o motivo quando dá para saber (limite de uso atingido, chave recusada ou demora na resposta), com tempo máximo de espera de 90 segundos para o app não ficar travado
 - ✏️ Limite de 2000 caracteres por mensagem
 - 🔐 Chave da API protegida com `st.secrets`, com aviso explicando como configurar quando ela não existe
 
@@ -129,7 +129,7 @@ As funções que não dependem da interface (`funcoes.py`) têm testes automatiz
 python -m unittest
 ```
 
-Os testes conferem a mensagem de sistema de cada modo, a leitura da resposta em streaming, o limite do histórico enviado à IA, o arquivo baixado e a leitura das notas do simulador.
+Os testes conferem a mensagem de sistema de cada modo, a leitura da resposta em streaming, o limite do histórico enviado à IA, os avisos de erro, o arquivo baixado e a leitura das notas do simulador.
 
 ---
 

@@ -68,6 +68,25 @@ def pedacos_de_texto(resposta_ia):
             yield pedaco.choices[0].delta.content
 
 
+def mensagem_de_erro(erro):
+    """Escolhe o aviso para o usuario conforme o motivo do erro, para ele saber o que fazer.
+
+    Os erros da API trazem o codigo HTTP em status_code. Os outros (como demora na resposta)
+    nao tem esse codigo, por isso o getattr devolve None em vez de quebrar.
+    """
+    codigo = getattr(erro, "status_code", None)
+    texto = str(erro).lower()
+
+    if codigo == 429:
+        return "O limite de uso da API foi atingido. Espere um pouco e tente de novo."
+    # o Gemini responde 400 quando a chave esta errada, mas esse codigo tambem serve para outros erros
+    if codigo in (401, 403) or (codigo == 400 and "api key" in texto):
+        return "A chave da API foi recusada. Confira a `GEMINI_API_KEY` no arquivo `.streamlit/secrets.toml`."
+    if "timed out" in texto:
+        return "A IA demorou demais para responder. Tente de novo em alguns segundos."
+    return "Não consegui falar com a IA agora. Tente de novo em alguns segundos."
+
+
 def historico_para_ia(lista_mensagens, limite=LIMITE_HISTORICO):
     """Devolve so as mensagens mais recentes, que sao as enviadas para a IA.
 

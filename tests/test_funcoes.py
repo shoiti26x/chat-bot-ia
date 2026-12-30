@@ -12,6 +12,7 @@ from funcoes import (
     conversa_em_texto,
     historico_para_ia,
     media_em_texto,
+    mensagem_de_erro,
     montar_instrucoes,
     nome_arquivo_conversa,
     notas_da_entrevista,
@@ -141,6 +142,34 @@ class TestMediaEmTexto(unittest.TestCase):
     def test_uma_casa_decimal_com_virgula(self):
         self.assertEqual(media_em_texto([8.0, 7.0]), "7,5")
         self.assertEqual(media_em_texto([10.0]), "10,0")
+
+
+class TestMensagemDeErro(unittest.TestCase):
+    def erro(self, texto, codigo=None):
+        """Cria um erro parecido com o da API, que traz o codigo HTTP em status_code."""
+        erro = Exception(texto)
+        if codigo:
+            erro.status_code = codigo
+        return erro
+
+    def test_limite_de_uso(self):
+        self.assertIn("limite de uso", mensagem_de_erro(self.erro("Too Many Requests", 429)))
+
+    def test_chave_recusada(self):
+        # o Gemini usa o codigo 400 para chave errada, e os outros dois para chave sem permissao
+        self.assertIn("GEMINI_API_KEY", mensagem_de_erro(self.erro("API key not valid.", 400)))
+        self.assertIn("GEMINI_API_KEY", mensagem_de_erro(self.erro("Unauthorized", 401)))
+        self.assertIn("GEMINI_API_KEY", mensagem_de_erro(self.erro("Forbidden", 403)))
+
+    def test_erro_400_que_nao_e_da_chave(self):
+        self.assertNotIn("GEMINI_API_KEY", mensagem_de_erro(self.erro("Invalid argument", 400)))
+
+    def test_demora_na_resposta(self):
+        self.assertIn("demorou", mensagem_de_erro(self.erro("Request timed out.")))
+
+    def test_outros_erros_usam_o_aviso_geral(self):
+        self.assertIn("Não consegui falar com a IA", mensagem_de_erro(ValueError("resposta vazia")))
+        self.assertIn("Não consegui falar com a IA", mensagem_de_erro(self.erro("Unavailable", 503)))
 
 
 if __name__ == "__main__":

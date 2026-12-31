@@ -123,6 +123,15 @@ class TestNotasDaEntrevista(unittest.TestCase):
         ]
         self.assertEqual(notas_da_entrevista(conversa), [])
 
+    def test_escala_de_0_a_10_nao_vira_nota_zero(self):
+        conversa = [
+            self.ia("Cada resposta recebe uma nota 0 a 10. Primeira pergunta?"),
+            self.ia("Lembrando: nota 0-10 por resposta."),
+            self.ia("Uso a nota 0 a 10. **Nota: 7/10**"),
+            self.ia("**Nota: 0/10**"),  # um zero de verdade continua contando
+        ]
+        self.assertEqual(notas_da_entrevista(conversa), [7.0, 0.0])
+
     def test_ignora_nota_acima_de_10(self):
         self.assertEqual(notas_da_entrevista([self.ia("Nota: 85")]), [])
 

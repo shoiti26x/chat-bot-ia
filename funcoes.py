@@ -123,6 +123,7 @@ def notas_da_entrevista(lista_mensagens):
 
     Procura "Nota: 8/10" nas mensagens da IA e aceita variacoes, como "**Nota:** 7,5".
     Conta no maximo uma nota por mensagem, porque a IA avalia uma resposta por vez.
+    Nao conta a escala ("nota 0 a 10" ou "nota 0-10"), que a IA cita ao explicar as regras.
     Pula o relatorio final, que pode repetir notas que ja foram contadas.
     """
     notas = []
@@ -133,7 +134,8 @@ def notas_da_entrevista(lista_mensagens):
             continue
         if ultima_do_usuario == PEDIDO_RELATORIO:
             continue
-        achado = re.search(r"\bnota[\s*:]*(\d+(?:[.,]\d+)?)", mensagem["content"], re.IGNORECASE)
+        # o trecho (?!...) recusa o "0" quando ele e so o comeco da escala de 0 a 10
+        achado = re.search(r"\bnota[\s*:]*(?!0\s*(?:a|-|–)\s*10\b)(\d+(?:[.,]\d+)?)", mensagem["content"], re.IGNORECASE)
         if achado:
             nota = float(achado.group(1).replace(",", "."))
             if nota <= 10:

@@ -132,6 +132,14 @@ class TestNotasDaEntrevista(unittest.TestCase):
         ]
         self.assertEqual(notas_da_entrevista(conversa), [7.0, 0.0])
 
+    def test_nota_citada_numa_dica_nao_conta(self):
+        conversa = [
+            self.ia("Dica: para uma nota 10, cite um exemplo real."),
+            self.ia("Você veio de uma nota 8 na pergunta anterior. **Nota: 6/10**"),
+            self.ia("Sua resposta recebe nota 9/10."),  # sem dois-pontos, mas com o /10
+        ]
+        self.assertEqual(notas_da_entrevista(conversa), [6.0, 9.0])
+
     def test_ignora_nota_acima_de_10(self):
         self.assertEqual(notas_da_entrevista([self.ia("Nota: 85")]), [])
 

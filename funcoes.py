@@ -24,6 +24,15 @@ PEDIDO_RELATORIO = (
     "antes da próxima entrevista. Não faça uma nova pergunta."
 )
 
+# como encontrar a nota no texto da IA, dividido em partes para ficar mais facil de ler
+PADRAO_NOTA = (
+    r"\bnota"
+    r"(?=[\s*]*:|[\s*]*\d+(?:[.,]\d+)?\s*/\s*10\b)"  # so continua se tiver ":" ou "/10" na nota
+    r"[\s*:]*"                                       # espacos, dois-pontos e o ** do negrito
+    r"(?!0\s*(?:a|-|–)\s*10\b)"                      # recusa o "0" que e so o comeco da escala de 0 a 10
+    r"(\d+(?:[.,]\d+)?)"                             # o numero da nota, com ou sem casa decimal
+)
+
 # modelo de IA usado nas respostas
 MODELO = "gemini-flash-lite-latest"
 
@@ -122,6 +131,8 @@ def notas_da_entrevista(lista_mensagens):
     """Devolve as notas que a IA deu no simulador, na ordem em que apareceram.
 
     Procura "Nota: 8/10" nas mensagens da IA e aceita variacoes, como "**Nota:** 7,5".
+    So vale com dois-pontos ("Nota: 8") ou com o "/10" ("nota 8/10"): assim uma dica como
+    "para uma nota 10, cite um exemplo" nao entra na media como se fosse uma avaliacao.
     Conta no maximo uma nota por mensagem, porque a IA avalia uma resposta por vez.
     Nao conta a escala ("nota 0 a 10" ou "nota 0-10"), que a IA cita ao explicar as regras.
     Pula o relatorio final, que pode repetir notas que ja foram contadas.
@@ -134,8 +145,7 @@ def notas_da_entrevista(lista_mensagens):
             continue
         if ultima_do_usuario == PEDIDO_RELATORIO:
             continue
-        # o trecho (?!...) recusa o "0" quando ele e so o comeco da escala de 0 a 10
-        achado = re.search(r"\bnota[\s*:]*(?!0\s*(?:a|-|–)\s*10\b)(\d+(?:[.,]\d+)?)", mensagem["content"], re.IGNORECASE)
+        achado = re.search(PADRAO_NOTA, mensagem["content"], re.IGNORECASE)
         if achado:
             nota = float(achado.group(1).replace(",", "."))
             if nota <= 10:
